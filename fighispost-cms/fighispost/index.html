@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fighispost — Business Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0a0a0a;
+      --ink-2: #1c1c1c;
+      --ink-3: #3a3a3a;
+      --muted: #888;
+      --border: #e2e2e2;
+      --bg: #fafaf8;
+      --white: #ffffff;
+      --accent: #c8102e;
+      --accent-light: #fdf2f4;
+      --gold: #b8860b;
+      --tag-bg: #f0f0ee;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── TICKER ── */
+    .ticker-bar {
+      background: var(--ink);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-inner {
+      display: inline-flex;
+      gap: 0;
+      animation: ticker 40s linear infinite;
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 32px;
+      border-right: 1px solid #333;
+    }
+    .ticker-item .label { color: #aaa; }
+    .ticker-item .val { color: #fff; font-weight: 500; }
+    .ticker-item .up { color: #3ddc84; }
+    .ticker-item .down { color: #ff6b6b; }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── MASTHEAD ── */
+    .masthead {
+      background: var(--white);
+      border-bottom: 2px solid var(--ink);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+    .logo span { color: var(--accent); }
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .search-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--ink-3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .search-btn:hover { border-color: var(--ink); }
+    .sub-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.2s;
+    }
+    .sub-btn:hover { background: #a00d24; }
+    .masthead-nav {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0 48px;
+      overflow-x: auto;
+    }
+    .masthead-nav a {
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: 11px 16px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .masthead-nav a:hover,
+    .masthead-nav a.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+    .masthead-nav a.active { color: var(--accent); }
+
+    /* ── DATE BAR ── */
+    .date-bar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .date-bar .date-str {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .date-bar .edition {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      max-height: 540px;
+      overflow: hidden;
+    }
+    .hero-content {
+      padding: 48px 48px 48px 48px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(160deg, #fff 60%, #fdf2f4 100%);
+      position: relative;
+    }
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+    .tag.red { background: var(--accent); color: #fff; }
+    .tag.outline { background: transparent; border: 1px solid var(--border); color: var(--ink-3); }
+    .breaking-dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .hero-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      margin-bottom: 16px;
+      max-width: 620px;
+    }
+    .hero-headline em { color: var(--accent); font-style: italic; }
+    .hero-dek {
+      font-size: 15.5px;
+      color: var(--ink-3);
+      line-height: 1.65;
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero-meta .author {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hero-meta .dot { color: var(--border); }
+    .hero-meta .time {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hero-meta .read-time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hero-img {
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .hero-img:hover img { transform: scale(1.03); }
+    .hero-img-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.5));
+    }
+
+    /* ── SECONDARY STORIES ── */
+    .secondary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 2px solid var(--ink);
+      background: var(--white);
+    }
+    .story-card {
+      padding: 28px 32px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .story-card:last-child { border-right: none; }
+    .story-card:hover { background: var(--accent-light); }
+    .story-card:hover .story-headline { color: var(--accent); }
+    .story-cat {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .story-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 10px;
+      transition: color 0.15s;
+    }
+    .story-dek {
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .story-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── MAIN GRID ── */
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 32px 0 20px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 28px;
+    }
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .section-more {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 1px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 300px;
+      gap: 32px;
+      margin-bottom: 52px;
+    }
+
+    /* ── ARTICLE ROW ── */
+    .article-feature {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      cursor: pointer;
+    }
+    .article-feature:hover .article-hl { color: var(--accent); }
+    .article-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 16px;
+      transition: opacity 0.2s;
+    }
+    .article-feature:hover .article-img { opacity: 0.9; }
+    .article-cat {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .article-hl {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 10px;
+      transition: color 0.15s;
+    }
+    .article-dek {
+      font-size: 13.5px;
+      color: var(--ink-3);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .article-meta .sep { color: var(--border); }
+
+    /* ── SIDEBAR ── */
+    .sidebar { display: flex; flex-direction: column; gap: 0; }
+    .sidebar-block {
+      border-top: 2px solid var(--ink);
+      padding: 20px 0;
+    }
+    .sidebar-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .brief-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .brief-item:last-child { border-bottom: none; }
+    .brief-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--border);
+      line-height: 1;
+      min-width: 28px;
+    }
+    .brief-item:hover .brief-num { color: var(--accent); }
+    .brief-hl {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 4px;
+      transition: color 0.15s;
+    }
+    .brief-item:hover .brief-hl { color: var(--accent); }
+    .brief-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* ── NEWSLETTER BAND ── */
+    .newsletter-band {
+      background: var(--ink);
+      color: #fff;
+      padding: 52px 48px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 48px;
+      align-items: center;
+      margin: 0 0 52px;
+    }
+    .nl-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .nl-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .nl-sub {
+      font-size: 14px;
+      color: #aaa;
+      line-height: 1.6;
+    }
+    .nl-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .nl-input {
+      background: #1c1c1c;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 14px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      border-radius: 3px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .nl-input::placeholder { color: #555; }
+    .nl-input:focus { border-color: var(--accent); }
+    .nl-submit {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border-radius: 3px;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .nl-submit:hover { background: #a00d24; }
+    .nl-note { font-size: 11px; color: #555; }
+
+    /* ── OPINION STRIP ── */
+    .opinion-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-bottom: 52px;
+      border: 1px solid var(--border);
+      border-right: none;
+    }
+    .opinion-card {
+      padding: 24px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .opinion-card:hover { background: var(--accent-light); }
+    .opinion-card::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      color: var(--border);
+      line-height: 0.8;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .opinion-card:hover::before { color: var(--accent); }
+    .opinion-hl {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .opinion-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .author-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .author-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .author-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .author-title {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── MARKETS ROW ── */
+    .markets-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+      border-right: none;
+      margin-bottom: 52px;
+    }
+    .market-card {
+      padding: 20px 24px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .market-card:hover { background: var(--tag-bg); }
+    .market-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .market-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .market-change {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+    }
+    .market-change.up { color: #1a7a3f; }
+    .market-change.down { color: var(--accent); }
+    .market-change .arrow { margin-right: 2px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: #fff;
+      padding: 52px 48px 28px;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 64px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid #222;
+      margin-bottom: 32px;
+    }
+    .footer-brand .logo { color: #fff; font-size: 24px; margin-bottom: 12px; display: block; }
+    .footer-brand p { font-size: 13px; color: #666; line-height: 1.6; }
+    .footer-links {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+    .footer-col-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #555;
+      margin-bottom: 14px;
+    }
+    .footer-col a {
+      display: block;
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 8px;
+      transition: color 0.15s;
+    }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-bottom p {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: #444;
+    }
+    .footer-socials {
+      display: flex;
+      gap: 16px;
+    }
+    .footer-socials a {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: #444;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.15s;
+    }
+    .footer-socials a:hover { color: var(--accent); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-content > * {
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-eyebrow { animation-delay: 0.1s; }
+    .hero-headline { animation-delay: 0.2s; }
+    .hero-dek { animation-delay: 0.3s; }
+    .hero-meta { animation-delay: 0.4s; }
+
+    /* ── PLACEHOLDER IMAGES via CSS ── */
+    .img-placeholder {
+      background: linear-gradient(135deg, #e8e6e0 0%, #d4d0c8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .img-placeholder::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.1) 100%);
+    }
+    .hero-img.img-placeholder { min-height: 100%; }
+    .img-label {
+      position: absolute;
+      bottom: 16px; left: 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.08em;
+      z-index: 2;
+    }
+
+    /* ── LIVE BADGE ── */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+    .live-dot {
+      width: 5px; height: 5px;
+      background: #fff;
+      border-radius: 50%;
+      animation: blink 1s infinite;
+    }
+
+    /* scroll fade in */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="tickerInner">
+    <div class="ticker-item"><span class="label">S&P 500</span><span class="val">5,308.15</span><span class="up">▲ +0.87%</span></div>
+    <div class="ticker-item"><span class="label">NASDAQ</span><span class="val">18,671.29</span><span class="up">▲ +1.12%</span></div>
+    <div class="ticker-item"><span class="label">DOW</span><span class="val">39,127.80</span><span class="down">▼ −0.24%</span></div>
+    <div class="ticker-item"><span class="label">BRENT CRUDE</span><span class="val">$78.42</span><span class="up">▲ +0.63%</span></div>
+    <div class="ticker-item"><span class="label">GOLD</span><span class="val">$2,341.60</span><span class="up">▲ +0.31%</span></div>
+    <div class="ticker-item"><span class="label">BTC/USD</span><span class="val">$67,840</span><span class="down">▼ −1.54%</span></div>
+    <div class="ticker-item"><span class="label">EUR/USD</span><span class="val">1.0812</span><span class="up">▲ +0.08%</span></div>
+    <div class="ticker-item"><span class="label">10Y YIELD</span><span class="val">4.421%</span><span class="down">▼ −0.03%</span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item"><span class="label">S&P 500</span><span class="val">5,308.15</span><span class="up">▲ +0.87%</span></div>
+    <div class="ticker-item"><span class="label">NASDAQ</span><span class="val">18,671.29</span><span class="up">▲ +1.12%</span></div>
+    <div class="ticker-item"><span class="label">DOW</span><span class="val">39,127.80</span><span class="down">▼ −0.24%</span></div>
+    <div class="ticker-item"><span class="label">BRENT CRUDE</span><span class="val">$78.42</span><span class="up">▲ +0.63%</span></div>
+    <div class="ticker-item"><span class="label">GOLD</span><span class="val">$2,341.60</span><span class="up">▲ +0.31%</span></div>
+    <div class="ticker-item"><span class="label">BTC/USD</span><span class="val">$67,840</span><span class="down">▼ −1.54%</span></div>
+    <div class="ticker-item"><span class="label">EUR/USD</span><span class="val">1.0812</span><span class="up">▲ +0.08%</span></div>
+    <div class="ticker-item"><span class="label">10Y YIELD</span><span class="val">4.421%</span><span class="down">▼ −0.03%</span></div>
+  </div>
+</div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-top">
+    <a href="#" class="logo">Fighis<span>post</span></a>
+    <div class="masthead-actions">
+      <button class="search-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Search
+      </button>
+      <button class="sub-btn">Subscribe</button>
+    </div>
+  </div>
+  <nav class="masthead-nav">
+    <a href="#" class="active">Home</a>
+    <a href="#">Markets</a>
+    <a href="#">Business</a>
+    <a href="#">Economy</a>
+    <a href="#">Technology</a>
+    <a href="#">Opinion</a>
+    <a href="#">Power & Leadership</a>
+    <a href="#">Sustainability</a>
+    <a href="#">Video</a>
+  </nav>
+</header>
+
+<!-- DATE BAR -->
+<div class="date-bar">
+  <span class="date-str">Wednesday, May 20, 2026</span>
+  <span class="edition">Fighispost Morning Edition</span>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="live-badge"><span class="live-dot"></span>Breaking</span>
+      <span class="tag outline">Global Economy</span>
+    </div>
+    <h1 class="hero-headline">Africa's <em>$3 Trillion</em> Infrastructure Gap Is Becoming the World's Biggest Investment Opportunity</h1>
+    <p class="hero-dek">As Western pension funds and sovereign wealth managers pivot away from saturated markets, a new consensus is forming: the continent's infrastructure deficit is not a liability — it's the last great frontier of yield.</p>
+    <div class="hero-meta">
+      <span class="author">By Kwame Asante</span>
+      <span class="dot">·</span>
+      <span class="time">07:42 AM</span>
+      <span class="dot">·</span>
+      <span class="read-time">6 min read</span>
+    </div>
+  </div>
+  <div class="hero-img img-placeholder">
+    <svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.12" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    <span class="img-label">HERO IMAGE</span>
+  </div>
+</section>
+
+<!-- SECONDARY STRIP -->
+<div class="secondary-strip">
+  <div class="story-card">
+    <div class="story-cat">Markets</div>
+    <div class="story-headline">Fed Signals Two More Cuts Before Year-End, Dollar Weakens Sharply</div>
+    <div class="story-dek">Jerome Powell's remarks sent Treasury yields tumbling as traders recalibrated rate-cut expectations for the second half of 2026.</div>
+    <div class="story-meta">4 min ago · David Mensah</div>
+  </div>
+  <div class="story-card">
+    <div class="story-cat">Technology</div>
+    <div class="story-headline">Nigeria's Flutterwave Closes $400M Series E at $4.2B Valuation</div>
+    <div class="story-dek">The fintech giant's latest raise sets a record for African tech funding in a single round, drawing in three U.S. institutional investors.</div>
+    <div class="story-meta">1 hr ago · Amara Diallo</div>
+  </div>
+  <div class="story-card">
+    <div class="story-cat">Business</div>
+    <div class="story-headline">Shell's $2.1B Mozambique Exit Reshapes African Energy Calculus</div>
+    <div class="story-dek">The divestment accelerates a broader re-evaluation of LNG exposure among majors, creating openings for regional players.</div>
+    <div class="story-meta">2 hrs ago · Zara Kamau</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrap">
+
+  <!-- Markets Snapshot -->
+  <div class="fade-in">
+    <div class="section-header">
+      <span class="section-label">Markets Snapshot</span>
+      <div class="section-line"></div>
+      <a href="#" class="section-more">Full Markets →</a>
+    </div>
+    <div class="markets-row">
+      <div class="market-card">
+        <div class="market-name">S&P 500</div>
+        <div class="market-val">5,308</div>
+        <div class="market-change up"><span class="arrow">▲</span>+0.87%</div>
+      </div>
+      <div class="market-card">
+        <div class="market-name">Nasdaq</div>
+        <div class="market-val">18,671</div>
+        <div class="market-change up"><span class="arrow">▲</span>+1.12%</div>
+      </div>
+      <div class="market-card">
+        <div class="market-name">Bitcoin</div>
+        <div class="market-val">$67,840</div>
+        <div class="market-change down"><span class="arrow">▼</span>−1.54%</div>
+      </div>
+      <div class="market-card">
+        <div class="market-name">Brent Crude</div>
+        <div class="market-val">$78.42</div>
+        <div class="market-change up"><span class="arrow">▲</span>+0.63%</div>
+      </div>
+      <div class="market-card">
+        <div class="market-name">Gold / oz</div>
+        <div class="market-val">$2,341</div>
+        <div class="market-change up"><span class="arrow">▲</span>+0.31%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Stories -->
+  <div class="fade-in">
+    <div class="section-header">
+      <span class="section-label">Latest Stories</span>
+      <div class="section-line"></div>
+      <a href="#" class="section-more">All Stories →</a>
+    </div>
+    <div class="content-grid">
+      <div class="article-feature">
+        <div class="article-img img-placeholder" style="height:200px;position:relative;">
+          <svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.12" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="article-cat">Economy</div>
+        <div class="article-hl">IMF Revises Africa Growth Forecast Upward for Third Consecutive Quarter</div>
+        <div class="article-dek">Stronger commodity revenues and expanding domestic consumption are driving a recalibration of growth expectations across Sub-Saharan economies.</div>
+        <div class="article-meta">
+          <span>Nadia Owusu</span>
+          <span class="sep">·</span>
+          <span>3 hrs ago</span>
+          <span class="sep">·</span>
+          <span>5 min</span>
+        </div>
+      </div>
+      <div class="article-feature">
+        <div class="article-img img-placeholder" style="height:200px;position:relative;">
+          <svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.12" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="article-cat">Power & Leadership</div>
+        <div class="article-hl">The CEO Who Turned a $12M Textile Company Into a Pan-African Powerhouse</div>
+        <div class="article-dek">In 11 years, Temi Adeyemi has expanded operations to 14 countries. Her next move: a $200M public listing on the London Stock Exchange.</div>
+        <div class="article-meta">
+          <span>Kofi Ansah</span>
+          <span class="sep">·</span>
+          <span>5 hrs ago</span>
+          <span class="sep">·</span>
+          <span>8 min</span>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-block">
+          <div class="sidebar-title">Most Read Today</div>
+          <div class="brief-item">
+            <div class="brief-num">01</div>
+            <div>
+              <div class="brief-hl">Why Africa's Billionaires Are Quietly Moving Into Agriculture</div>
+              <div class="brief-meta">14.2K reads</div>
+            </div>
+          </div>
+          <div class="brief-item">
+            <div class="brief-num">02</div>
+            <div>
+              <div class="brief-hl">Inside the $900M Deal That Could Reshape West African Banking</div>
+              <div class="brief-meta">11.8K reads</div>
+            </div>
+          </div>
+          <div class="brief-item">
+            <div class="brief-num">03</div>
+            <div>
+              <div class="brief-hl">ESG Compliance Is Now a Dealbreaker for Foreign Investors</div>
+              <div class="brief-meta">9.4K reads</div>
+            </div>
+          </div>
+          <div class="brief-item">
+            <div class="brief-num">04</div>
+            <div>
+              <div class="brief-hl">The Startups Quietly Reshaping Africa's $88B Logistics Industry</div>
+              <div class="brief-meta">7.1K reads</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Opinion Section -->
+  <div class="fade-in">
+    <div class="section-header">
+      <span class="section-label">Opinion & Analysis</span>
+      <div class="section-line"></div>
+      <a href="#" class="section-more">All Columns →</a>
+    </div>
+    <div class="opinion-grid">
+      <div class="opinion-card">
+        <div class="opinion-hl">Central Banks Are Running Out of Road. What Comes Next Will Surprise Everyone.</div>
+        <div class="opinion-author">
+          <div class="author-avatar img-placeholder"></div>
+          <div>
+            <div class="author-name">Dr. Emeka Okafor</div>
+            <div class="author-title">Chief Economist, Abuja</div>
+          </div>
+        </div>
+      </div>
+      <div class="opinion-card">
+        <div class="opinion-hl">The Real Cost of Africa's Brain Drain Is Finally Being Counted</div>
+        <div class="opinion-author">
+          <div class="author-avatar img-placeholder"></div>
+          <div>
+            <div class="author-name">Fatima Al-Hassan</div>
+            <div class="author-title">Senior Fellow, AICD</div>
+          </div>
+        </div>
+      </div>
+      <div class="opinion-card">
+        <div class="opinion-hl">Why I'm Bullish on Manufacturing in a World Everyone Else Has Written Off</div>
+        <div class="opinion-author">
+          <div class="author-avatar img-placeholder"></div>
+          <div>
+            <div class="author-name">Sipho Dlamini</div>
+            <div class="author-title">Founder, Vega Capital</div>
+          </div>
+        </div>
+      </div>
+      <div class="opinion-card">
+        <div class="opinion-hl">The Quiet Revolution in African Sovereign Debt That Nobody Is Talking About</div>
+        <div class="opinion-author">
+          <div class="author-avatar img-placeholder"></div>
+          <div>
+            <div class="author-name">Adaeze Nwosu</div>
+            <div class="author-title">Columnist, Fighispost</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+
+<!-- NEWSLETTER BAND -->
+<div class="newsletter-band fade-in">
+  <div>
+    <div class="nl-eyebrow">Daily Intelligence</div>
+    <div class="nl-headline">The Business Brief.<br/>Every morning at 6 AM.</div>
+    <p class="nl-sub">Join 180,000+ executives, investors, and founders who start their day with Fighispost's curated intelligence on markets, deals, and power moves.</p>
+  </div>
+  <div class="nl-form">
+    <input class="nl-input" type="text" placeholder="Your full name" />
+    <input class="nl-input" type="email" placeholder="Your work email" />
+    <button class="nl-submit">Get the Daily Brief →</button>
+    <p class="nl-note">No spam. Unsubscribe anytime. Read by decision-makers across 60+ countries.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">Fighis<span style="color:var(--accent)">post</span></a>
+      <p>Independent business journalism for Africa and the world. Trusted by executives, investors, and policymakers since 2024.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <div class="footer-col-title">Sections</div>
+        <a href="#">Markets</a>
+        <a href="#">Business</a>
+        <a href="#">Economy</a>
+        <a href="#">Technology</a>
+        <a href="#">Opinion</a>
+        <a href="#">Sustainability</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <a href="#">About Fighispost</a>
+        <a href="#">Our Team</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Services</div>
+        <a href="#">Subscribe</a>
+        <a href="#">Newsletter</a>
+        <a href="#">Advertise</a>
+        <a href="#">Media Kit</a>
+        <a href="#">Syndication</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Legal</div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Settings</a>
+        <a href="#">Corrections</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Fighispost Media Ltd. All rights reserved.</p>
+    <div class="footer-socials">
+      <a href="#">LinkedIn</a>
+      <a href="#">X / Twitter</a>
+      <a href="#">Instagram</a>
+      <a href="#">YouTube</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Netlify Identity redirect
+if (window.netlifyIdentity) {
+  window.netlifyIdentity.on("init", user => {
+    if (!user) {
+      window.netlifyIdentity.on("login", () => {
+        document.location.href = "/admin/";
+      });
+    }
+  });
+}
+
+// Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Nav active state
+  document.querySelectorAll('.masthead-nav a').forEach(a => {
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.masthead-nav a').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
